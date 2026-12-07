@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Contacta al equipo PrestaTech para consultar disponibilidad, requisitos o solicitar un préstamo de equipo universitario.">
+  <title>Contacto y solicitudes | PrestaTech</title>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script src="assets/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header"><div class="container nav-wrap"><a class="brand" href="index.html" aria-label="PrestaTech, inicio"><span class="brand-mark" aria-hidden="true">P</span><span>Presta<span class="brand-accent">Tech</span></span></a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Abrir menú"><span></span><span></span><span></span></button><nav class="primary-nav" id="primary-nav" aria-label="Navegación principal"><a class="nav-link" href="index.html">Inicio</a><a class="nav-link" href="catalogo.html">Catálogo</a><a class="nav-link" href="como-funciona.html">Cómo funciona</a><a class="nav-link active" href="contacto.html" aria-current="page">Contacto</a><a class="button button-small nav-cta" href="login.php">Solicitar equipo <span aria-hidden="true">↗</span></a></nav></div></header>
+  <main id="contenido">
+    <section class="page-hero"><div class="container page-hero-inner"><div class="breadcrumbs"><a href="index.html">Inicio</a><span aria-hidden="true">/</span><span>Contacto</span></div><p class="eyebrow">Estamos aquí para orientarte</p><h1>Hablemos de lo que <span class="text-blue">necesitas para estudiar.</span></h1><p>Consulta la disponibilidad, pregunta por los requisitos o cuéntanos qué equipo te ayudaría a avanzar.</p><a class="button" href="#solicitud">Ir al formulario <span aria-hidden="true">↓</span></a></div><div class="page-hero-orb" aria-hidden="true"></div></section>
+    <section class="section section-padded" id="solicitud"><div class="container contact-layout"><div class="contact-aside reveal"><p class="eyebrow">Ponte en contacto</p><h2>Tu pregunta es un buen <span class="text-blue">primer paso.</span></h2><p>Comparte un poco de información y el equipo podrá orientarte sobre cómo continuar con tu consulta de préstamo.</p><div class="contact-benefit"><span class="contact-benefit-icon" aria-hidden="true">✦</span><div><strong>¿Qué puedes consultar?</strong><p>Disponibilidad, requisitos, recogida o devolución de equipos.</p></div></div><div class="contact-benefit"><span class="contact-benefit-icon" aria-hidden="true">⌖</span><div><strong>¿Tienes campus definido?</strong><p>Inclúyelo en tu mensaje para recibir una orientación más útil.</p></div></div><div class="contact-note"><span aria-hidden="true">i</span><p>La disponibilidad y las condiciones del préstamo se confirman con el personal de tu universidad.</p></div></div>
+      <form class="contact-form reveal" id="contact-form" novalidate>
+        <div class="form-heading"><h2>Envíanos un mensaje</h2><p>Los campos marcados con <span aria-hidden="true">*</span> son obligatorios.</p></div>
+        <div class="form-row"><div class="form-field"><label for="name">Nombre completo <span aria-hidden="true">*</span></label><input id="name" name="name" type="text" autocomplete="name" required minlength="2" placeholder="Tu nombre"><span class="field-error" id="name-error"></span></div><div class="form-field"><label for="email">Correo electrónico <span aria-hidden="true">*</span></label><input id="email" name="email" type="email" autocomplete="email" required placeholder="nombre@universidad.edu"><span class="field-error" id="email-error"></span></div></div>
+        <div class="form-row"><div class="form-field"><label for="campus">Universidad o campus</label><input id="campus" name="campus" type="text" autocomplete="organization" placeholder="Nombre de tu campus"></div><div class="form-field"><label for="equipment">¿Qué equipo te interesa?</label><select id="equipment" name="equipment"><option value="">Selecciona una opción</option><option>Computadora portátil</option><option>Calculadora científica</option><option>Quiero recibir orientación</option></select></div></div>
+        <div class="form-field"><label for="message">Cuéntanos cómo podemos ayudarte <span aria-hidden="true">*</span></label><textarea id="message" name="message" rows="5" required minlength="10" placeholder="Por ejemplo: quisiera consultar la disponibilidad de una computadora para mis clases..."></textarea><span class="field-error" id="message-error"></span></div>
+        <label class="checkbox-field"><input type="checkbox" id="consent" name="consent" required><span>Confirmo que la información proporcionada es correcta y acepto que se utilice para responder a esta consulta. <span aria-hidden="true">*</span></span></label><span class="field-error" id="consent-error"></span>
+        <button class="button form-submit" type="submit">Revisar mi mensaje <span aria-hidden="true">→</span></button>
+        <p class="form-disclaimer">Este sitio de demostración no envía ni almacena tus datos. Para recibir consultas, conecta el formulario con el servicio de tu universidad.</p>
+        <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+      </form>
+    </div></section>
+    <section class="faq-compact" id="faq"><div class="container faq-compact-inner reveal"><div><p class="eyebrow">¿Buscabas una respuesta rápida?</p><h2>Revisa las preguntas frecuentes.</h2></div><a class="button button-outline" href="como-funciona.html#faq">Ir a preguntas frecuentes <span aria-hidden="true">→</span></a></div></section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="index.html"><span class="brand-mark" aria-hidden="true">P</span><span>Presta<span class="brand-accent">Tech</span></span></a><p>© <span data-year></span> PrestaTech · Una iniciativa para aprender juntos.</p><div class="footer-links"><a href="contacto.html">Contacto</a><a href="como-funciona.html#faq">Preguntas frecuentes</a><a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram (abre en una pestaña nueva)">Instagram ↗</a></div></div></footer><button class="back-to-top" type="button" aria-label="Volver al inicio"><span aria-hidden="true">↑</span></button>
+</body>
+</html>
