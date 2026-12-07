@@ -15,52 +15,52 @@ function pdf_literal(string $value): string
   return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $value);
 }
 
-// Generar el documento PDF completo a partir de los registros recibidos
-function create_report_pdf(array $rows): string
+// Generar un documento PDF paginado a partir de columnas y registros
+function create_report_pdf(array $rows, string $title, array $columns): string
 {
-  // Dividir los registros en páginas de hasta 46 filas
-  $pages = array_chunk($rows, 46);
-  if (!$pages) {
-    $pages = [[]];
+  $pages = [];
+  $pageLines = [];
+  $pageRowCount = 0;
+  foreach ($rows as $row) {
+    $values = [];
+    foreach ($columns as $column) {
+      $values[] = (string) ($row[$column['key']] ?? '—');
+    }
+    $wrappedLines = explode("\n", wordwrap(implode(' | ', $values), 100, "\n", true));
+
+    if ($pageRowCount > 0 && ($pageRowCount >= 46 || count($pageLines) + count($wrappedLines) > 55)) {
+      $pages[] = $pageLines;
+      $pageLines = [];
+      $pageRowCount = 0;
+    }
+
+    $pageLines = array_merge($pageLines, $wrappedLines);
+    $pageRowCount++;
   }
 
-  // Crear los objetos base del PDF y las referencias de cada página
+  if ($pageRowCount > 0 || !$pages) {
+    $pages[] = $pageLines;
+  }
+
   $objects = [
     1 => '<< /Type /Catalog /Pages 2 0 R >>',
     3 => '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
   ];
   $pageReferences = [];
 
-  // Construir el encabezado, datos y contenido textual de cada página
-  foreach ($pages as $pageIndex => $pageRows) {
+  foreach ($pages as $pageIndex => $pageContent) {
     $pageObject = 4 + $pageIndex * 2;
     $contentObject = $pageObject + 1;
     $pageReferences[] = $pageObject . ' 0 R';
     $lines = [
-      'PrestaTech - Reporte de prestamos',
+      $title,
       'Generado: ' . date('Y-m-d H:i:s') . '    Pagina ' . ($pageIndex + 1) . ' de ' . count($pages),
       str_repeat('-', 100),
-      'ID | Estudiante | Correo | Equipo | Periodo | Estado',
+      implode(' | ', array_column($columns, 'label')),
       str_repeat('-', 100),
     ];
-
-    foreach ($pageRows as $row) {
-      $line = sprintf(
-        '#%s | %s | %s | %s | %s a %s | %s',
-        $row['id'],
-        $row['nombre_estudiante'],
-        $row['correo'],
-        $row['nombre_equipos'] . ' (' . $row['codigo_activo'] . ')',
-        $row['fecha_inicio'],
-        $row['fecha_devolucion'],
-        $row['estado']
-      );
-      foreach (explode("\n", wordwrap($line, 100, "\n", true)) as $wrappedLine) {
-        $lines[] = $wrappedLine;
-      }
-    }
-
-    if (!$pageRows) {
+    $lines = array_merge($lines, $pageContent);
+    if (!$pageContent) {
       $lines[] = 'No hay registros para mostrar.';
     }
 

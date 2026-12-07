@@ -121,7 +121,7 @@ $csrfToken = csrf_token();
   <header class="site-header">
     <div class="container nav-wrap">
       <a class="brand" href="index.html" aria-label="PrestaTech, inicio"><span class="brand-mark" aria-hidden="true">P</span><span>Presta<span class="brand-accent">Tech</span></span></a>
-      <a class="auth-back-link" href="catalogo.html">Volver al catálogo <span aria-hidden="true">â†—</span></a>
+      <a class="auth-back-link" href="catalogo.html">Volver al catálogo <span aria-hidden="true">&#8592;</span></a>
     </div>
   </header>
   <main id="contenido" class="auth-main">
@@ -134,9 +134,9 @@ $csrfToken = csrf_token();
         <h1>Accede a las herramientas que impulsan <span class="text-blue">tus ideas.</span></h1>
         <p>Inicia sesión o crea una cuenta para consultar disponibilidad y continuar con tu solicitud de préstamo.</p>
         <div class="auth-perks">
-          <div><span aria-hidden="true">âœ“</span><p>Consulta equipos para tus estudios</p></div>
-          <div><span aria-hidden="true">âœ“</span><p>Continúa tu solicitud desde tu cuenta</p></div>
-          <div><span aria-hidden="true">âœ“</span><p>Recibe orientación de tu universidad</p></div>
+          <div><span aria-hidden="true">&#10003;</span><p>Consulta equipos para tus estudios</p></div>
+          <div><span aria-hidden="true">&#10003;</span><p>Continúa tu solicitud desde tu cuenta</p></div>
+          <div><span aria-hidden="true">&#10003;</span><p>Recibe orientación de tu universidad</p></div>
         </div>
         <div class="auth-support">¿Necesitas ayuda? <a href="contacto.html">Contacta al equipo PrestaTech</a></div>
       </section>
@@ -156,7 +156,7 @@ $csrfToken = csrf_token();
             <div class="form-field"><label for="login-correo">Correo electrónico</label><input id="login-correo" name="correo" type="email" autocomplete="email" required placeholder="nombre@universidad.edu"></div>
             <div class="form-field"><label for="login-password">Contraseña</label><input id="login-password" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Tu contraseña"></div>
             <div class="auth-form-options"><button class="auth-text-button" type="button" data-auth-view="recuperar-contrasena">¿Olvidaste tu contraseña?</button></div>
-            <button class="button auth-submit" type="submit">Iniciar sesión <span aria-hidden="true">â†’</span></button>
+            <button class="button auth-submit" type="submit">Iniciar sesión <span aria-hidden="true">&#8594;</span></button>
             <p class="auth-status" role="status" aria-live="polite"><?= $flash && $flash['view'] === 'acceso' ? htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') : '' ?></p>
           </form>
           <p class="auth-switch-copy">¿Aún no tienes cuenta? <button class="auth-text-button" type="button" data-auth-view="crear-cuenta">Crear una cuenta</button></p>
@@ -172,22 +172,21 @@ $csrfToken = csrf_token();
             <div class="form-field"><label for="register-password">Crea una contraseña</label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="Mínimo 8 caracteres"></div>
             <div class="form-field"><label for="register-confirm">Confirma tu contraseña</label><input id="register-confirm" name="password-confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Escribe de nuevo tu contraseña"><span class="field-error" id="register-password-error"></span></div>
             <label class="checkbox-field auth-consent"><input type="checkbox" name="consent" required><span>Acepto que se utilicen mis datos para gestionar mi cuenta y mis solicitudes.</span></label>
-            <button class="button auth-submit" type="submit">Crear cuenta <span aria-hidden="true">â†’</span></button>
+            <button class="button auth-submit" type="submit">Crear cuenta <span aria-hidden="true">&#8594;</span></button>
             <p class="auth-status" role="status" aria-live="polite"><?= $flash && $flash['view'] === 'crear-cuenta' ? htmlspecialchars($flash['message'], ENT_QUOTES, 'UTF-8') : '' ?></p>
           </form>
           <p class="auth-switch-copy">¿Ya tienes una cuenta? <button class="auth-text-button" type="button" data-auth-view="acceso">Inicia sesión</button></p>
         </section>
 
         <section class="auth-panel" id="panel-recuperar-contrasena" role="region" aria-labelledby="recovery-heading" data-auth-panel="recuperar-contrasena" hidden>
-          <div class="auth-panel-heading"><span class="auth-back-icon" aria-hidden="true">â†</span><h2 id="recovery-heading">Recupera el acceso.</h2><p>Escribe el correo asociado a tu cuenta y te indicaremos cómo restablecer tu contraseña.</p></div>
+          <div class="auth-panel-heading"><span class="auth-back-icon" aria-hidden="true">&#8592;</span><h2 id="recovery-heading">Recupera el acceso.</h2><p>Escribe el correo asociado a tu cuenta y te indicaremos cómo restablecer tu contraseña.</p></div>
           <form class="auth-form" data-auth-form="recuperar-contrasena">
             <div class="form-field"><label for="recovery-correo">Correo electrónico</label><input id="recovery-correo" name="correo" type="email" autocomplete="email" required placeholder="nombre@universidad.edu"></div>
-            <button class="button auth-submit" type="submit">Solicitar instrucciones <span aria-hidden="true">â†’</span></button>
+            <button class="button auth-submit" type="submit">Solicitar instrucciones <span aria-hidden="true">&#8594;</span></button>
             <p class="auth-status" role="status" aria-live="polite"></p>
           </form>
-          <p class="auth-switch-copy"><button class="auth-text-button" type="button" data-auth-view="acceso">â† Volver a iniciar sesión</button></p>
+          <p class="auth-switch-copy"><button class="auth-text-button" type="button" data-auth-view="acceso">&#8592; Volver a iniciar sesión</button></p>
         </section>
-        <p class="auth-demo-note"><strong>Protección de cuenta:</strong> las contraseñas se almacenan como hashes y el sistema dirige cada cuenta al panel correspondiente a su rol. La recuperación de contraseña debe configurarse por separado.</p>
       </section>
     </div>
   </main>

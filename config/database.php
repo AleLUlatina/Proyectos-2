@@ -11,7 +11,7 @@ function database_connection(): PDO
 
   $host = getenv('DB_HOST') ?: '127.0.0.1';
   $port = getenv('DB_PORT') ?: '3307';
-  $baseDatos = getenv('DB_NAME') ?: 'prestatech';
+  $baseDatos = getenv('DB_NAME') ?: 'prestatech3';
   $usuario = getenv('DB_USER') ?: 'root';
   $contrasena = getenv('DB_PASSWORD') ?: '';
   $dsn = "mysql:host={$host};port={$port};dbname={$baseDatos};charset=utf8mb4";

@@ -35,8 +35,8 @@ panel_start('Panel de estudiante', $usuario);
 <!-- Accesos rápidos a las funciones principales del estudiante -->
 <section class="panel-grid">
   <article class="panel-card"><h2>Solicitar equipo</h2><p>Consulta disponibilidad y solicita un equipo para tus estudios.</p><a class="button button-small" href="<?= h(app_url('estudiante/catalogo.php')) ?>">Abrir catálogo</a></article>
-  <article class="panel-card"><h2>Mis datos</h2><p>Actualiza tu correo, teléfono o contraseña.</p><a class="text-link" href="<?= h(app_url('estudiante/profile.php')) ?>">Editar perfil â†’</a></article>
-  <article class="panel-card"><h2>Reportar un problema</h2><p>Informa una falla o incidente con el equipo prestado.</p><a class="text-link" href="<?= h(app_url('estudiante/incidentes.php')) ?>">Crear reporte â†’</a></article>
+  <article class="panel-card"><h2>Mis datos</h2><p>Actualiza tu correo, teléfono o contraseña.</p><a class="text-link" href="<?= h(app_url('estudiante/profile.php')) ?>">Editar perfil &nearr;</a></article>
+  <article class="panel-card"><h2>Reportar un problema</h2><p>Informa una falla o incidente con el equipo prestado.</p><a class="text-link" href="<?= h(app_url('estudiante/incidentes.php')) ?>">Crear reporte &nearr;</a></article>
 </section>
 
 <!-- Tabla de alertas de vencimiento -->

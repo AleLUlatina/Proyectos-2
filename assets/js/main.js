@@ -4,6 +4,7 @@
   const menuToggle = document.querySelector('.menu-toggle');
   const primaryNav = document.querySelector('.primary-nav');
 
+  // Controla la apertura y el cierre del menú de navegación, incluido Escape y los clics externos.
   if (menuToggle && primaryNav) {
     const closeMenu = () => {
       menuToggle.setAttribute('aria-expanded', 'false');
@@ -33,6 +34,7 @@
   const slides = Array.from(document.querySelectorAll('.hero-slide'));
   const dots = Array.from(document.querySelectorAll('.carousel-dot'));
   const currentSlide = document.querySelector('.current-slide');
+  // Cambia las diapositivas del inicio y pausa el avance automático si se prefiere menos movimiento.
   if (slides.length > 1 && dots.length === slides.length) {
     let activeIndex = 0;
     let timer;
@@ -62,6 +64,7 @@
   }
 
   const revealItems = document.querySelectorAll('.reveal');
+  // Muestra los elementos animados cuando entran en la zona visible de la página.
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
@@ -77,6 +80,7 @@
   }
 
   const statNumbers = document.querySelectorAll('.stat-number[data-count]');
+  // Anima los contadores estadísticos al aparecer en pantalla.
   const animateCounter = (element) => {
     const target = Number(element.dataset.count);
     const suffix = element.dataset.suffix || '';
@@ -107,6 +111,7 @@
   }
 
   const backToTop = document.querySelector('.back-to-top');
+  // Muestra el botón para volver arriba después de desplazarse por la página.
   if (backToTop) {
     const updateBackToTop = () => backToTop.classList.toggle('is-visible', window.scrollY > 420);
     window.addEventListener('scroll', updateBackToTop, { passive: true });
@@ -114,11 +119,13 @@
     backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
   }
 
+  // Actualiza automáticamente los elementos que muestran el año actual.
   document.querySelectorAll('[data-year]').forEach((element) => {
     element.textContent = String(new Date().getFullYear());
   });
 
   const authPanels = Array.from(document.querySelectorAll('[data-auth-panel]'));
+  // Alterna las vistas de acceso, registro y recuperación, y valida la confirmación de contraseña.
   if (authPanels.length) {
     const authTabs = Array.from(document.querySelectorAll('.auth-tab[data-auth-view]'));
     const setAuthView = (view, updateHash) => {
@@ -168,8 +175,169 @@
     });
   }
 
+  const managementTabs = Array.from(document.querySelectorAll('[data-management-tab]'));
+  const managementPanels = Array.from(document.querySelectorAll('[data-management-panel]'));
+  const managementHeading = document.querySelector('[data-management-heading]');
+  // Administra pestañas de gestión, su navegación con teclado y la sección seleccionada.
+  if (managementTabs.length && managementPanels.length) {
+    const activateManagementTab = (name, updateHash) => {
+      const selectedTab = managementTabs.find((tab) => tab.dataset.managementTab === name);
+      const selectedPanel = managementPanels.find((panel) => panel.dataset.managementPanel === name);
+      if (!selectedTab || !selectedPanel) return;
+
+      managementTabs.forEach((tab) => {
+        const selected = tab === selectedTab;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+      });
+      managementPanels.forEach((panel) => {
+        panel.hidden = panel !== selectedPanel;
+      });
+      if (managementHeading) {
+        managementHeading.textContent = selectedTab.dataset.managementTitle || selectedTab.textContent.trim();
+      }
+      if (updateHash) window.history.replaceState(null, '', `#${name}`);
+    };
+
+    const initialTab = window.location.hash.slice(1);
+    activateManagementTab(
+      managementTabs.some((tab) => tab.dataset.managementTab === initialTab)
+        ? initialTab
+        : managementTabs[0].dataset.managementTab,
+      false
+    );
+    managementTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activateManagementTab(tab.dataset.managementTab, true));
+      tab.addEventListener('keydown', (event) => {
+        let nextIndex = index;
+        if (event.key === 'ArrowRight') nextIndex = (index + 1) % managementTabs.length;
+        else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + managementTabs.length) % managementTabs.length;
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = managementTabs.length - 1;
+        else return;
+
+        event.preventDefault();
+        const nextTab = managementTabs[nextIndex];
+        activateManagementTab(nextTab.dataset.managementTab, true);
+        nextTab.focus();
+      });
+    });
+    window.addEventListener('hashchange', () => {
+      const tab = window.location.hash.slice(1);
+      if (managementTabs.some((item) => item.dataset.managementTab === tab)) {
+        activateManagementTab(tab, false);
+      }
+    });
+  }
+
+  const equipmentRegisterToggle = document.querySelector('[data-equipment-register-toggle]');
+  // Controla el formulario de equipos para registrar, editar y actualizar la vista previa del código.
+  if (equipmentRegisterToggle) {
+    const equipmentRegisterPanel = document.getElementById(equipmentRegisterToggle.getAttribute('aria-controls'));
+    const closedLabel = equipmentRegisterToggle.querySelector('[data-register-closed]');
+    const openLabel = equipmentRegisterToggle.querySelector('[data-register-open]');
+    const equipmentForm = equipmentRegisterPanel && equipmentRegisterPanel.querySelector('[data-equipment-form]');
+    const formTitle = equipmentRegisterPanel && equipmentRegisterPanel.querySelector('[data-equipment-form-title]');
+    const submitButton = equipmentForm && equipmentForm.querySelector('[data-equipment-submit]');
+    const cancelEditButton = equipmentForm && equipmentForm.querySelector('[data-equipment-cancel-edit]');
+    const equipmentId = equipmentForm && equipmentForm.querySelector('[name="equipo_id"]');
+    const retiredOption = equipmentForm && equipmentForm.querySelector('[data-equipment-retired-option]');
+    const categorySelect = equipmentForm && equipmentForm.querySelector('[name="categoria"]');
+    const codePreview = equipmentForm && equipmentForm.querySelector('#equipment-code-preview');
+
+    if (equipmentRegisterPanel && closedLabel && openLabel && equipmentForm && formTitle &&
+        submitButton && cancelEditButton && equipmentId && retiredOption && categorySelect && codePreview) {
+      const setPanelOpen = (isOpen) => {
+        equipmentRegisterPanel.hidden = !isOpen;
+        equipmentRegisterToggle.setAttribute('aria-expanded', String(isOpen));
+        closedLabel.hidden = isOpen;
+        openLabel.hidden = !isOpen;
+      };
+
+      const setFormMode = (isEditing) => {
+        formTitle.textContent = isEditing ? 'Editar equipo' : 'Registrar equipo';
+        submitButton.textContent = isEditing ? 'Guardar cambios' : 'Agregar equipo';
+        cancelEditButton.hidden = !isEditing;
+        retiredOption.hidden = !isEditing;
+        retiredOption.disabled = !isEditing;
+      };
+
+      const updateCodePreview = () => {
+        const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+        codePreview.value = selectedOption ? selectedOption.dataset.codePreview || '' : '';
+      };
+
+      categorySelect.addEventListener('change', () => {
+        if (!equipmentId.value) updateCodePreview();
+      });
+
+      equipmentRegisterToggle.addEventListener('click', () => {
+        const isExpanded = equipmentRegisterToggle.getAttribute('aria-expanded') === 'true';
+        if (isExpanded) {
+          equipmentForm.reset();
+          equipmentId.value = '';
+          setFormMode(false);
+          updateCodePreview();
+        }
+        setPanelOpen(!isExpanded);
+      });
+
+      cancelEditButton.addEventListener('click', () => {
+        equipmentForm.reset();
+        equipmentId.value = '';
+        setFormMode(false);
+        updateCodePreview();
+      });
+
+      document.querySelectorAll('[data-equipment-edit]').forEach((editButton) => {
+        editButton.addEventListener('click', () => {
+          equipmentForm.reset();
+          equipmentId.value = editButton.dataset.equipmentId;
+          codePreview.value = editButton.dataset.equipmentCode;
+          equipmentForm.querySelector('[name="nombre"]').value = editButton.dataset.equipmentName;
+          categorySelect.value = editButton.dataset.equipmentCategory;
+          equipmentForm.querySelector('[name="descripcion"]').value = editButton.dataset.equipmentDescription;
+          retiredOption.hidden = false;
+          retiredOption.disabled = false;
+          equipmentForm.querySelector('[name="estado"]').value = editButton.dataset.equipmentStatus;
+          setFormMode(true);
+          setPanelOpen(true);
+          equipmentForm.querySelector('[name="nombre"]').focus();
+        });
+      });
+    }
+  }
+
+  // Despliega el formulario para indicar el motivo de rechazo y permite cancelarlo.
+  document.querySelectorAll('[data-rejection-toggle]').forEach((toggle) => {
+    const form = toggle.closest('form');
+    const actions = form && form.querySelector('[data-rejection-actions]');
+    const rejectionPanel = form && form.querySelector('[data-rejection-panel]');
+    const reason = form && form.querySelector('[name="motivo"]');
+    const cancelButton = form && form.querySelector('[data-rejection-cancel]');
+    if (!form || !actions || !rejectionPanel || !reason || !cancelButton) return;
+
+    const setRejectionOpen = (isOpen) => {
+      actions.hidden = isOpen;
+      rejectionPanel.hidden = !isOpen;
+      toggle.setAttribute('aria-expanded', String(isOpen));
+      reason.disabled = !isOpen;
+      if (!isOpen) reason.value = '';
+    };
+
+    toggle.addEventListener('click', () => {
+      setRejectionOpen(true);
+      reason.focus();
+    });
+    cancelButton.addEventListener('click', () => {
+      setRejectionOpen(false);
+      toggle.focus();
+    });
+  });
+
   const filterButtons = document.querySelectorAll('.filter-chip[data-filter]');
   const catalogCards = document.querySelectorAll('.catalog-card[data-category]');
+  // Filtra las tarjetas del catálogo general según la categoría elegida.
   filterButtons.forEach((button) => button.addEventListener('click', () => {
     const filter = button.dataset.filter;
     filterButtons.forEach((item) => {
@@ -182,7 +350,80 @@
     });
   }));
 
+  const equipmentCategoryFilters = Array.from(document.querySelectorAll('[data-equipment-filter]'));
+  const equipmentCategoryCards = Array.from(document.querySelectorAll('[data-equipment-category]'));
+  const equipmentFilterEmpty = document.querySelector('[data-equipment-filter-empty]');
+  let selectedEquipmentFilter = 'all';
+  let activeLoanRequestCard = null;
+
+  // Aplica la categoría seleccionada y, durante una solicitud, deja visible solo el equipo activo.
+  const renderEquipmentCards = () => {
+    let visibleCount = 0;
+    equipmentCategoryCards.forEach((card) => {
+      const matchesCategory = selectedEquipmentFilter === 'all' ||
+        card.dataset.equipmentCategory === selectedEquipmentFilter;
+      const visible = matchesCategory && (!activeLoanRequestCard || activeLoanRequestCard === card);
+      card.classList.toggle('is-hidden', !visible);
+      if (visible) visibleCount += 1;
+    });
+    if (equipmentFilterEmpty) equipmentFilterEmpty.hidden = visibleCount > 0;
+  };
+
+  const closeLoanRequestForm = (card) => {
+    const toggle = card.querySelector('[data-loan-form-toggle]');
+    const form = card.querySelector('[data-loan-request-form]');
+    if (!toggle || !form) return;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.hidden = false;
+    form.reset();
+    form.hidden = true;
+    if (activeLoanRequestCard === card) activeLoanRequestCard = null;
+  };
+
+  const initiallySelectedFilter = equipmentCategoryFilters.find((button) => button.getAttribute('aria-pressed') === 'true');
+  if (initiallySelectedFilter) selectedEquipmentFilter = initiallySelectedFilter.dataset.equipmentFilter;
+
+  // Cambia el filtro de equipos y cierra cualquier solicitud abierta al seleccionar otra categoría.
+  equipmentCategoryFilters.forEach((button) => {
+    button.addEventListener('click', () => {
+      if (activeLoanRequestCard) closeLoanRequestForm(activeLoanRequestCard);
+      selectedEquipmentFilter = button.dataset.equipmentFilter;
+      equipmentCategoryFilters.forEach((filterButton) => {
+        filterButton.setAttribute('aria-pressed', String(filterButton === button));
+      });
+      renderEquipmentCards();
+    });
+  });
+
+  // Abre el formulario de préstamo de un equipo y permite cancelarlo sin enviar la solicitud.
+  document.querySelectorAll('[data-loan-form-toggle]').forEach((toggle) => {
+    const loanForm = document.getElementById(toggle.getAttribute('aria-controls'));
+    const card = toggle.closest('[data-equipment-category]');
+    const startDate = loanForm && loanForm.querySelector('input[name="fecha_inicio"]');
+    const cancelButton = loanForm && loanForm.querySelector('[data-loan-form-cancel]');
+    if (!loanForm || !card || !startDate || !cancelButton) return;
+
+    toggle.addEventListener('click', () => {
+      if (activeLoanRequestCard) closeLoanRequestForm(activeLoanRequestCard);
+      activeLoanRequestCard = card;
+      toggle.setAttribute('aria-expanded', 'true');
+      toggle.hidden = true;
+      loanForm.hidden = false;
+      renderEquipmentCards();
+      startDate.focus();
+    });
+
+    cancelButton.addEventListener('click', () => {
+      closeLoanRequestForm(card);
+      renderEquipmentCards();
+      toggle.focus();
+    });
+  });
+
+  renderEquipmentCards();
+
   const contactForm = document.querySelector('#contact-form');
+  // Valida los datos y el consentimiento del formulario de contacto antes de mostrar su resultado.
   if (contactForm) {
     const fields = {
       name: {

@@ -72,8 +72,63 @@ function status_badge(string $status): string
     : (in_array($status, ['atrasado', 'bloqueado', 'rechazada', 'cancelada', 'inactivo'], true)
       ? 'danger'
       : 'warning');
+  $loanStateClasses = [
+    'pendiente' => 'status-pill-loan-pending',
+    'aprobada' => 'status-pill-loan-approved',
+    'entregada' => 'status-pill-loan-delivered',
+    'devuelta' => 'status-pill-loan-returned',
+  ];
+  $loanStateClass = isset($loanStateClasses[$status]) ? ' ' . $loanStateClasses[$status] : '';
+  $label = $status === 'devuelta' ? 'Devuelto' : ucfirst(str_replace('_', ' ', $status));
 
-  return '<span class="status-pill status-pill-' . $tone . '">' . h(ucfirst(str_replace('_', ' ', $status))) . '</span>';
+  return '<span class="status-pill status-pill-' . $tone . $loanStateClass . '">' . h($label) . '</span>';
+}
+
+// Obtener el estado del préstamo correspondiente a un evento histórico
+function estado_evento_prestamo(string $tipoEvento, string $estadoActual): string
+{
+  $estadosPorEvento = [
+    'solicitud_creada' => 'pendiente',
+    'solicitud_aprobada' => 'aprobada',
+    'solicitud_rechazada' => 'rechazada',
+    'equipo_entregado' => 'entregada',
+    'equipo_devuelto' => 'devuelta',
+  ];
+
+  return $estadosPorEvento[$tipoEvento] ?? $estadoActual;
+}
+
+// Convertir un estado seleccionable en el evento histórico correspondiente
+function tipo_evento_por_estado_prestamo(string $estado): ?string
+{
+  $tiposPorEstado = [
+    'pendiente' => 'solicitud_creada',
+    'aprobada' => 'solicitud_aprobada',
+    'entregada' => 'equipo_entregado',
+    'devuelta' => 'equipo_devuelto',
+  ];
+
+  return $tiposPorEstado[$estado] ?? null;
+}
+
+// Renderizar el selector tipo toggle de estados del historial
+function render_history_status_toggle(string $path, string $selectedStatus): void
+{
+  $options = [
+    '' => 'Todos',
+    'pendiente' => 'Pendiente',
+    'aprobada' => 'Aprobado',
+    'entregada' => 'Entregado',
+    'devuelta' => 'Devuelto',
+  ];
+
+  echo '<nav class="history-filter-toggle" aria-label="Filtrar por estado">';
+  foreach ($options as $status => $label) {
+    $url = app_url($path . ($status === '' ? '' : '?estado=' . rawurlencode($status)));
+    $current = $status === $selectedStatus;
+    echo '<a href="' . h($url) . '"' . ($current ? ' aria-current="page"' : '') . '>' . h($label) . '</a>';
+  }
+  echo '</nav>';
 }
 
 // Registrar en la base de datos un evento relacionado con un préstamo
@@ -125,7 +180,7 @@ function panel_start(string $title, array $user): void
       'Panel' => 'admin/index.php',
       'Usuarios' => 'admin/usuarios.php',
       'Inventario' => 'admin/equipos.php',
-      'Solicitudes' => 'admin/solicitudes.php',
+      'Gestión de préstamos' => 'admin/solicitudes.php',
       'Historial' => 'admin/historial.php',
       'Reportes' => 'admin/reportes.php',
       'Mi perfil' => 'profile.php',
@@ -145,6 +200,7 @@ function panel_start(string $title, array $user): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= h($title) ?> | PrestaTech</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="<?= h(app_url('assets/css/styles.css')) ?>">
   </head>
   <body class="panel-page">

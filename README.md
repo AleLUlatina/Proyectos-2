@@ -46,7 +46,7 @@ El acceso se valida contra el rol y estado almacenados en MySQL. Las cuentas blo
 - **Operación administrativa:** aprobar o rechazar solicitudes, registrar entrega y devolución físicas, revisar prórrogas e incidencias.
 - **Alertas:** el panel del estudiante muestra préstamos atrasados y próximos a vencer dentro de los siguientes tres días.
 - **Historial:** estudiante y administrador consultan los eventos de solicitudes, aprobaciones, entregas, devoluciones y prórrogas.
-- **Reportes:** el panel administrativo exporta las solicitudes y préstamos en CSV y PDF.
+- **Reportes:** el panel administrativo exporta las solicitudes y préstamos en PDF.
 
 ## Organización de los archivos
 

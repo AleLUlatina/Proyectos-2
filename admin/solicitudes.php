@@ -178,7 +178,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     throw $exception;
   }
 
-  redirect_to('admin/solicitudes.php');
+  $pestanaPorAccion = [
+    'revisar_solicitud' => 'solicitudes',
+    'entregar' => 'prestamos',
+    'devolver' => 'prestamos',
+    'revisar_extension' => 'prorrogas',
+    'actualizar_incidencia' => 'incidencias',
+  ];
+  redirect_to('admin/solicitudes.php#' . ($pestanaPorAccion[$accion] ?? 'solicitudes'));
 }
 
 // Consultar solicitudes pendientes de revisión
@@ -210,11 +217,20 @@ $incidentes = $conexion->query(
    WHERE i.estado <> 'resuelto' ORDER BY i.creado_en ASC"
 )->fetchAll();
 
-panel_start('Solicitudes, entregas e incidencias', $usuario);
+panel_start('Gestión de préstamos', $usuario);
 ?>
+<section class="panel-section management-content">
+  <div class="history-section-heading management-section-heading">
+    <h2 data-management-heading>Solicitudes pendientes</h2>
+    <div class="panel-tabs" role="tablist" aria-label="Secciones de préstamos">
+      <button class="panel-tab" id="tab-solicitudes" type="button" role="tab" aria-controls="solicitudes" data-management-tab="solicitudes" data-management-title="Solicitudes pendientes">Solicitudes</button>
+      <button class="panel-tab" id="tab-prestamos" type="button" role="tab" aria-controls="prestamos" data-management-tab="prestamos" data-management-title="Préstamos">Préstamos</button>
+      <button class="panel-tab" id="tab-prorrogas" type="button" role="tab" aria-controls="prorrogas" data-management-tab="prorrogas" data-management-title="Solicitudes de prórroga">Prórrogas</button>
+      <button class="panel-tab" id="tab-incidencias" type="button" role="tab" aria-controls="incidencias" data-management-tab="incidencias" data-management-title="Incidencias reportadas">Incidencias</button>
+    </div>
+  </div>
 <!-- Sección para aprobar o rechazar solicitudes -->
-<section class="panel-section">
-  <h2>Solicitudes pendientes</h2>
+<section id="solicitudes" role="tabpanel" aria-labelledby="tab-solicitudes" tabindex="0" data-management-panel="solicitudes">
   <?php if (!$pendientes): ?><p class="panel-muted">No hay solicitudes por revisar.</p><?php endif; ?>
   <div class="panel-table-wrap"><table class="panel-table">
     <thead><tr><th>Estudiante</th><th>Equipo</th><th>Periodo</th><th>Nota</th><th>Decisión</th></tr></thead>
@@ -223,21 +239,26 @@ panel_start('Solicitudes, entregas e incidencias', $usuario);
       <td><?= h($solicitud['nombre_equipos']) ?> (<?= h($solicitud['codigo_activo']) ?>)</td>
       <td><?= h($solicitud['fecha_inicio']) ?> – <?= h($solicitud['fecha_devolucion']) ?></td>
       <td><?= h($solicitud['nota_solicitud'] ?: '—') ?></td>
-      <td><form method="post" class="panel-inline-form">
+      <td><form method="post" class="panel-inline-form rejection-review-form">
         <input type="hidden" name="token_csrf" value="<?= h(csrf_token()) ?>">
         <input type="hidden" name="accion" value="revisar_solicitud">
         <input type="hidden" name="solicitud_id" value="<?= (int) $solicitud['id'] ?>">
-        <input name="motivo" placeholder="Motivo si rechazas" aria-label="Motivo de rechazo">
-        <button class="button button-small" name="decision_administrador" value="aprobar" type="submit">Aprobar</button>
-        <button class="button button-small button-outline" name="decision_administrador" value="rechazar" type="submit">Rechazar</button>
+        <div class="rejection-review-actions" data-rejection-actions>
+          <button class="button button-small" name="decision_administrador" value="aprobar" type="submit">Aprobar</button>
+          <button class="button button-small button-outline" type="button" data-rejection-toggle aria-expanded="false" aria-controls="rejection-reason-<?= (int) $solicitud['id'] ?>">Rechazar</button>
+        </div>
+        <div class="rejection-reason-fields" id="rejection-reason-<?= (int) $solicitud['id'] ?>" data-rejection-panel hidden>
+          <input name="motivo" placeholder="Motivo de rechazo" aria-label="Motivo de rechazo" minlength="3" required disabled>
+          <button class="button button-small button-outline" name="decision_administrador" value="rechazar" type="submit">Confirmar rechazo</button>
+          <button class="button button-small button-outline" type="button" data-rejection-cancel>Cancelar</button>
+        </div>
       </form></td>
     </tr><?php endforeach; ?></tbody>
   </table></div>
 </section>
 
 <!-- Sección para registrar entregas y devoluciones -->
-<section class="panel-section">
-  <h2>Préstamos aprobados y equipos prestados</h2>
+<section id="prestamos" role="tabpanel" aria-labelledby="tab-prestamos" tabindex="0" data-management-panel="prestamos">
   <?php if (!$activos): ?><p class="panel-muted">No hay préstamos activos.</p><?php endif; ?>
   <div class="panel-table-wrap"><table class="panel-table">
     <thead><tr><th>Estudiante</th><th>Equipo</th><th>Estado</th><th>Vence</th><th>Registro físico</th></tr></thead>
@@ -258,8 +279,7 @@ panel_start('Solicitudes, entregas e incidencias', $usuario);
 </section>
 
 <!-- Sección para aprobar o rechazar prórrogas -->
-<section class="panel-section">
-  <h2>Solicitudes de prórroga</h2>
+<section id="prorrogas" role="tabpanel" aria-labelledby="tab-prorrogas" tabindex="0" data-management-panel="prorrogas">
   <?php if (!$prorrogas): ?><p class="panel-muted">No hay prórrogas pendientes.</p><?php endif; ?>
   <div class="panel-table-wrap"><table class="panel-table">
     <thead><tr><th>Estudiante</th><th>Equipo</th><th>Vence actualmente</th><th>Nueva fecha</th><th>Motivo</th><th>Decisión</th></tr></thead>
@@ -279,8 +299,7 @@ panel_start('Solicitudes, entregas e incidencias', $usuario);
 </section>
 
 <!-- Sección para actualizar el estado de las incidencias -->
-<section class="panel-section" id="incidencias">
-  <h2>Incidencias reportadas</h2>
+<section id="incidencias" role="tabpanel" aria-labelledby="tab-incidencias" tabindex="0" data-management-panel="incidencias">
   <?php if (!$incidentes): ?><p class="panel-muted">No hay incidencias abiertas.</p><?php endif; ?>
   <div class="panel-table-wrap"><table class="panel-table">
     <thead><tr><th>Estudiante</th><th>Equipo</th><th>Descripción</th><th>Estado</th><th>Actualizar</th></tr></thead>
@@ -297,6 +316,8 @@ panel_start('Solicitudes, entregas e incidencias', $usuario);
     </tr><?php endforeach; ?></tbody>
   </table></div>
 </section>
+  </section>
+<script src="<?= h(app_url('assets/js/main.js')) ?>"></script>
 <?php panel_end(); ?>
 
 
